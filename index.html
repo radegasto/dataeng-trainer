@@ -6,81 +6,32 @@
   <title>DataEng Flashcards Studio</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --panel: #1e293b;
-      --panel-2: #0b1220;
-      --text: #e2e8f0;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --ok: #22c55e;
-      --warn: #f59e0b;
-      --border: #334155;
+      --bg: #0f172a; --panel: #1e293b; --panel-2: #0b1220;
+      --text: #e2e8f0; --muted: #94a3b8; --accent: #38bdf8;
+      --ok: #22c55e; --warn: #f59e0b; --border: #334155;
     }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-    }
-    .wrap { max-width: 900px; margin: 0 auto; padding: 16px; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 16px; }
     header { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; margin-bottom: 16px; }
     h1 { font-size: 1.25rem; margin: 0; }
-    .controls, .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
-    button, select, input[type="file"]::file-selector-button {
-      background: var(--panel);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 0.9rem;
-      cursor: pointer;
+    .controls, .tabs, .actions, .io { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button, select {
+      background: var(--panel); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 12px; font-size: 0.9rem; cursor: pointer;
     }
     button.active { border-color: var(--accent); outline: 1px solid var(--accent); }
     button.ok { border-color: var(--ok); }
     button.warn { border-color: var(--warn); }
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-    .stat { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
-    .stat .k { color: var(--muted); font-size: 0.8rem; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .stat, .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+    .stat .k, .meta { color: var(--muted); font-size: 0.85rem; }
     .stat .v { font-size: 1.2rem; font-weight: 700; }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px;
-      margin-bottom: 14px;
-    }
-    .meta { color: var(--muted); font-size: 0.85rem; margin-bottom: 8px; }
-    pre {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px;
-      overflow-x: auto;
-      font-size: 0.85rem;
-    }
+    pre { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 12px; overflow-x: auto; font-size: 0.85rem; }
     .answer { display: none; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border); }
     .answer.show { display: block; }
-    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-    .io { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    textarea {
-      width: 100%;
-      min-height: 90px;
-      margin-top: 8px;
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px;
-      font-family: ui-monospace, monospace;
-      font-size: 0.8rem;
-    }
+    textarea { width: 100%; min-height: 90px; margin-top: 8px; background: var(--panel-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-family: ui-monospace, monospace; font-size: 0.8rem; }
+    .status { font-size: 0.85rem; color: var(--muted); margin-bottom: 10px; }
   </style>
 </head>
 <body>
@@ -90,15 +41,26 @@
       <div class="tabs" id="engineTabs"></div>
     </header>
 
+    <div class="status" id="loadStatus">Ładowanie bazy kart...</div>
     <div class="stats" id="stats"></div>
 
     <div class="card">
       <div class="controls" style="margin-bottom:12px;">
         <select id="levelFilter">
           <option value="all">Wszystkie poziomy</option>
-          <option value="1">Poziom 1: Atomowe</option>
-          <option value="2">Poziom 2: ETL</option>
-          <option value="3">Poziom 3: Debugging</option>
+          <option value="1">Poziom 1: Podstawy / składnia</option>
+          <option value="2">Poziom 2: ETL i transformacje</option>
+          <option value="3">Poziom 3: Optymalizacja i debugging</option>
+        </select>
+        <select id="dayFilter">
+          <option value="all">Wszystkie dni (1–7)</option>
+          <option value="1">Dzień 1</option>
+          <option value="2">Dzień 2</option>
+          <option value="3">Dzień 3</option>
+          <option value="4">Dzień 4</option>
+          <option value="5">Dzień 5</option>
+          <option value="6">Dzień 6</option>
+          <option value="7">Dzień 7</option>
         </select>
         <label style="display:flex;align-items:center;gap:6px;color:var(--muted);font-size:0.9rem;">
           <input type="checkbox" id="onlyReview" /> Tylko do powtórki
@@ -109,7 +71,7 @@
 
     <div class="card">
       <div class="meta">Stan postępów (<code>localStorage</code>) — eksport / import JSON</div>
-      <div class="io">
+      <div class="io" style="margin-top:8px;">
         <button id="exportBtn">Pobierz JSON</button>
         <button id="copyBtn">Kopiuj JSON</button>
         <button id="importTextBtn">Wczytaj z pola poniżej</button>
@@ -121,18 +83,14 @@
 
   <script>
     const STORAGE_KEY = "dataeng_trainer_state_v1";
-    const CARDS = [
-      { id: "pl-1", engine: "Polars", level: 1, topic: "Lazy vs Eager", prompt: "Kiedy użyć scan_parquet zamiast read_parquet?", code: "lf = pl.scan_parquet('events.parquet').filter(pl.col('status') == 'ok')", answer: "scan_parquet buduje LazyFrame i pozwala na predicate/projection pushdown (optymalizacja przed wczytaniem danych). read_parquet od razu ładuje całość do RAM." },
-      { id: "pl-2", engine: "Polars", level: 1, topic: "Literały", prompt: "Po co stosuje się pl.lit('VIP') w wyrażeniach?", code: "df.with_columns(pl.when(pl.col('spend') > 1000).then(pl.lit('VIP')).otherwise(pl.lit('STD')).alias('tier'))", answer: "pl.lit() oznacza stałą wartość, a nie nazwę kolumny." },
-      { id: "pl-3", engine: "Polars", level: 2, topic: "Incremental anti-join", prompt: "Jak odfiltrować rekordy już obecne w tabeli docelowej?", code: "new_rows = src.join(tgt.select('id'), on='id', how='anti')", answer: "Anti-join zwraca wyłącznie wiersze z lewego zbioru, które nie mają dopasowania po kluczu w prawym." },
-      { id: "pl-4", engine: "Polars", level: 3, topic: "OOM / Streaming", prompt: "Jak zapisać duży wynik bez wymuszania pełnego DataFrame w RAM?", code: "lf.sink_parquet('out.parquet')", answer: "sink_parquet wykonuje plan strumieniowo/kawałkami bezpośrednio do pliku, zamiast collect() + write_parquet()." },
-      { id: "pd-1", engine: "Pandas", level: 1, topic: "Typy i pamięć", prompt: "Dlaczego warto rzutować kolumny tekstowe o małej liczności na category?", code: "df['country'] = df['country'].astype('category')", answer: "Redukuje zużycie RAM i przyspiesza grupowania/łączenia, trzymając kody liczbowe zamiast duplikatów napisów." },
-      { id: "pd-2", engine: "Pandas", level: 2, topic: "Upsert / Deduplikacja", prompt: "Jak zostawić najnowszy rekord dla każdego klucza biznesowego?", code: "df.sort_values('updated_at').drop_duplicates('id', keep='last')", answer: "Najpierw sortujesz po znaczniku czasu, a potem usuwasz duplikaty z keep='last'." },
-      { id: "sp-1", engine: "PySpark", level: 1, topic: "Transformacje", prompt: "Czy filter() w PySparku wykonuje odczyt z dysku?", code: "df = spark.read.parquet('s3://bucket/p').filter('dt >= \"2026-01-01\"')", answer: "Nie — to transformacja leniwa. Dopiero akcja (np. write, count, show) uruchamia joba i party pruning." },
-      { id: "sp-2", engine: "PySpark", level: 2, topic: "Okna", prompt: "Jak uzyskać ostatni wpis na klienta bez shuffle całego stołu po sortowaniu?", code: "w = Window.partitionBy('cust_id').orderBy(F.col('ts').desc()); df.withColumn('rn', F.row_number().over(w)).filter('rn = 1')", answer: "Funkcja okna z partycjonowaniem po kluczu i filtrem rn = 1 (odpowiednik QUALIFY w SQL)." }
-    ];
+    const ENGINE_FILES = {
+      Polars: "./data/polars.json",
+      Pandas: "./data/pandas.json",
+      PySpark: "./data/pyspark.json"
+    };
 
     const state = loadState();
+    let ALL_CARDS = [];
     let activeEngine = "Polars";
     let idx = 0;
 
@@ -147,20 +105,46 @@
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
       renderStats();
     }
+
+    async function loadAllCards() {
+      const loaded = [];
+      const errors = [];
+      for (const [engine, url] of Object.entries(ENGINE_FILES)) {
+        try {
+          const res = await fetch(url);
+          if (!res.ok) throw new Error(`${res.status} ${url}`);
+          const data = await res.json();
+          loaded.push(...data);
+        } catch (err) {
+          errors.push(engine);
+        }
+      }
+      ALL_CARDS = loaded;
+      const statusEl = document.getElementById("loadStatus");
+      if (errors.length === 0) {
+        statusEl.textContent = `Załadowano ${ALL_CARDS.length} kart z folderu /data.`;
+      } else {
+        statusEl.textContent = `Załadowano ${ALL_CARDS.length} kart. Brak lub błąd ładowania: ${errors.join(", ")}.`;
+      }
+      render();
+    }
+
     function filteredCards() {
       const lvl = document.getElementById("levelFilter").value;
+      const day = document.getElementById("dayFilter").value;
       const rev = document.getElementById("onlyReview").checked;
-      return CARDS.filter(c =>
+      return ALL_CARDS.filter(c =>
         c.engine === activeEngine &&
         (lvl === "all" || String(c.level) === lvl) &&
+        (day === "all" || String(c.day) === day) &&
         (!rev || state.answers[c.id] === "again")
       );
     }
+
     function renderTabs() {
-      const engines = ["Polars", "Pandas", "PySpark"];
       const el = document.getElementById("engineTabs");
       el.innerHTML = "";
-      engines.forEach(eng => {
+      Object.keys(ENGINE_FILES).forEach(eng => {
         const b = document.createElement("button");
         b.textContent = eng;
         b.className = eng === activeEngine ? "active" : "";
@@ -168,8 +152,9 @@
         el.appendChild(b);
       });
     }
+
     function renderStats() {
-      const total = CARDS.length;
+      const total = ALL_CARDS.length;
       const done = Object.values(state.answers).filter(v => v === "ok").length;
       const review = Object.values(state.answers).filter(v => v === "again").length;
       document.getElementById("stats").innerHTML = `
@@ -178,6 +163,7 @@
         <div class="stat"><div class="k">Do powtórki</div><div class="v">${review}</div></div>
       `;
     }
+
     function renderCard() {
       const list = filteredCards();
       const view = document.getElementById("cardView");
@@ -189,7 +175,7 @@
       const c = list[idx];
       const mark = state.answers[c.id] || "brak";
       view.innerHTML = `
-        <div class="meta">${c.engine} · Poziom ${c.level} · ${c.topic} · Karta ${idx + 1}/${list.length} · Status: ${mark}</div>
+        <div class="meta">${c.engine} · Poziom ${c.level} · Dzień ${c.day} · ${c.topic} · Karta ${idx + 1}/${list.length} · Status: ${mark}</div>
         <h2 style="margin:6px 0 10px;font-size:1.1rem;">${c.prompt}</h2>
         <pre><code>${c.code}</code></pre>
         <div class="actions">
@@ -201,8 +187,7 @@
         </div>
         <div class="answer" id="ansBox">${c.answer}</div>
       `;
-      document.getElementById("toggleAns").onclick = () =>
-        document.getElementById("ansBox").classList.toggle("show");
+      document.getElementById("toggleAns").onclick = () => document.getElementById("ansBox").classList.toggle("show");
       document.getElementById("markOk").onclick = () => {
         if (state.answers[c.id] !== "ok") state.points += 10;
         state.answers[c.id] = "ok";
@@ -219,9 +204,11 @@
       document.getElementById("prevBtn").onclick = () => { idx = (idx - 1 + list.length) % list.length; renderCard(); };
       document.getElementById("nextBtn").onclick = () => { idx = (idx + 1) % list.length; renderCard(); };
     }
+
     function render() { renderTabs(); renderStats(); renderCard(); }
 
     document.getElementById("levelFilter").onchange = () => { idx = 0; renderCard(); };
+    document.getElementById("dayFilter").onchange = () => { idx = 0; renderCard(); };
     document.getElementById("onlyReview").onchange = () => { idx = 0; renderCard(); };
     document.getElementById("exportBtn").onclick = () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
@@ -253,7 +240,7 @@
       renderCard();
     };
 
-    render();
+    loadAllCards();
   </script>
 </body>
 </html>
